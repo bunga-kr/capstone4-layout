@@ -10,7 +10,7 @@
         <span>Role: <?= session()->get('role'); ?></span>
     </li>
     <li>
-        <span>Email: 111202415811@mhs.dinus.ac.id</span>
+        <span>Email: <?= session()->get('email'); ?></span>
     </li>
     <li>
         Waktu Login: <span><?= session()->get('login_time') ?></span>
