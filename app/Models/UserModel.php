@@ -10,7 +10,7 @@ class UserModel extends Model
     protected $primaryKey       = 'id';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
-    protected $useSoftDeletes   = false; // di notion true
+    protected $useSoftDeletes   = true; // di notion true
     protected $protectFields    = true;
     protected $allowedFields    = ['username','email','password','role'];
 
