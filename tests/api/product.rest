@@ -1,0 +1,30 @@
+
+### show
+GET http://localhost:8080/api/products/1
+Authorization: Bearer 1234567890
+
+### create
+POST http://localhost:8080/api/products
+Authorization: Bearer 1234567890
+Content-Type: application/json
+
+{
+  "nama": "Yoga Slim 7i Aura Edition",
+  "harga": 15000000,
+  "jumlah": 10
+}
+
+### update all field
+PUT http://localhost:8080/api/products/13
+Authorization: Bearer 1234567890
+Content-Type: application/json
+
+{
+  "nama": "Yoga Slim 7i Aura Editions",
+  "harga": 25000000,
+  "jumlah": 20
+}
+
+### delete
+DELETE http://localhost:8080/api/products/5
+Authorization: Bearer  1234567890

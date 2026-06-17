@@ -13,6 +13,7 @@ class RajaOngkirService
         $this->client = Services::curlrequest([
             'timeout' => 10,
             'http_errors' => false,
+            'verify'      => false, //REMOVE LATER THIS IS JUST FOR CODING
         ]);
 
         $this->apiKey = env('RAJAONGKIR_API_KEY');
