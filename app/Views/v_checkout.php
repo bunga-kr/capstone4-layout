@@ -45,6 +45,14 @@
                 'readonly' => true]) ?>
         </div>
         <div class="col-12">
+            <?= form_label('Kode Kupon', 'kupon_code', ['class' => 'form-label']) ?>
+            <?= form_input([
+                'name'        => 'kupon_code',
+                'id'          => 'kupon_code',
+                'class'       => 'form-control',
+                'placeholder' => 'Masukkan kode kupon (opsional)']) ?>
+        </div>
+        <div class="col-12">
             <?= form_submit(
                 'submit',
                 'Buat Pesanan',
@@ -85,8 +93,28 @@
                 </tr>
                 <tr>
                     <td colspan="2"></td>
-                    <td>Total</td>
-                    <td><span id="total"><?= number_to_currency($total, 'IDR') ?></span></td>
+                    <td>Diskon Kupon</td>
+                    <td><span id="diskon_kupon_display">- IDR 0</span></td>
+                </tr>
+                <tr>
+                    <td colspan="2"></td>
+                    <td>Biaya Admin</td>
+                    <td><span id="biaya_admin_display">IDR 0</span></td>
+                </tr>
+                <tr>
+                    <td colspan="2"></td>
+                    <td>Cashback</td>
+                    <td><span id="cashback_display">- IDR 0</span></td>
+                </tr>
+                <tr>
+                    <td colspan="2"></td>
+                    <td>Ongkir</td>
+                    <td><span id="ongkir_display"><?= number_to_currency(0, 'IDR') ?></span></td>
+                </tr>
+                <tr>
+                    <td colspan="2"></td>
+                    <td><strong>Total</strong></td>
+                    <td><strong><span id="total"><?= number_to_currency($total, 'IDR') ?></span></strong></td>
                 </tr>
             </tbody>
         </table>
@@ -99,15 +127,48 @@
 $(document).ready(function() {
     let ongkir = 0;
     let subtotal = <?= $total ?>;
-    hitungTotal();
+
+    // ✅ mirrors backend rules for live preview only
+    const kuponList = { 'HEMAT': 0.15, 'SUPER': 0.20 };
+
+    function hitungBiayaAdmin(total) {
+        return total <= 20000000 ? total * 0.005 : total * 0.0075;
+    }
+
+    function hitungDiskonKupon(total, kode) {
+        kode = (kode || '').trim().toUpperCase();
+        return kuponList[kode] ? total * kuponList[kode] : 0;
+    }
+
+    function hitungCashback(total) {
+        return total > 10000000 ? total * 0.02 : 0;
+    }
+
+    function formatIDR(num) {
+        return `IDR ${Math.round(num).toLocaleString('id-ID')}`;
+    }
 
     function hitungTotal() {
-        let total = subtotal + ongkir;
+        let kuponCode   = $("#kupon_code").val();
+        let diskonKupon = hitungDiskonKupon(subtotal, kuponCode);
+        let biayaAdmin  = hitungBiayaAdmin(subtotal);
+        let cashback    = hitungCashback(subtotal);
+        let total       = (subtotal - diskonKupon + biayaAdmin) + ongkir;
 
         $("#ongkir").val(ongkir);
-        $("#total").text(`IDR ${total.toLocaleString('id-ID')}`);
+        $("#ongkir_display").text(formatIDR(ongkir));
+        $("#diskon_kupon_display").text(`- ${formatIDR(diskonKupon)}`);
+        $("#biaya_admin_display").text(formatIDR(biayaAdmin));
+        $("#cashback_display").text(`- ${formatIDR(cashback)}`);
+        $("#total").text(formatIDR(total));
         $("#total_harga").val(total);
     }
+
+    hitungTotal();
+
+    $("#kupon_code").on('input', function() {
+        hitungTotal();
+    });
 
 	$('#kelurahan').select2({
 	    placeholder: 'Cari daerah tujuan',
@@ -117,9 +178,7 @@ $(document).ready(function() {
             dataType: 'json',
             delay: 300,
             data: function(params) {
-                return {
-                    q: params.term
-                };
+                return { q: params.term };
             },
             processResults: function(data) {
                 return data;
@@ -138,9 +197,7 @@ $(document).ready(function() {
         $.ajax({
             url: "<?= site_url('ajax/costs') ?>", 
             dataType: "json",
-            data: {
-                destination: id_kelurahan
-            },
+            data: { destination: id_kelurahan },
             success: function (data) { 
                 data.forEach(function (item) {
                     $("#layanan").append(
